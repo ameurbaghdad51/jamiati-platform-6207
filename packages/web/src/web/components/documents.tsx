@@ -5,17 +5,9 @@ import {
   Download,
   Bookmark,
   ArrowLeft,
+  Shield,
   ShieldCheck,
   Search,
-  GraduationCap,
-  Wallet,
-  Building2,
-  Bus,
-  ArrowRightLeft,
-  RefreshCw,
-  Award,
-  Briefcase,
-  Folder,
   Info,
   Loader2,
 } from "lucide-react";
@@ -28,18 +20,6 @@ import {
 import { date, size } from "../lib/locale";
 import type { AppRouterClient } from "../../api";
 type Doc = Awaited<ReturnType<AppRouterClient["library"]["list"]>>[number];
-export const categoryIcons: Record<string, typeof Folder> = {
-  registration: GraduationCap,
-  scholarship: Wallet,
-  residence: Building2,
-  transport: Bus,
-  transfer: ArrowRightLeft,
-  rejoin: RefreshCw,
-  graduation: Award,
-  internship: Briefcase,
-  admin: FileText,
-  folder: Folder,
-};
 export function StatusBadge({
   kind,
   verified,
@@ -47,9 +27,10 @@ export function StatusBadge({
   kind: string;
   verified: boolean;
 }) {
+  const Icon = kind === "official" ? (verified ? ShieldCheck : Shield) : Info;
   return (
     <span className={`status-badge ${kind === "official" ? "official" : ""}`}>
-      {kind === "official" ? <ShieldCheck size={11} /> : <Info size={11} />}
+      <Icon size={12} />
       {kind === "demo"
         ? "تجريبي"
         : kind === "template"
@@ -78,7 +59,7 @@ export function FavoriteButton({ id }: { id: number }) {
           else action.mutate({ id, saved: !saved, folder: "عام" });
         }}
       >
-        <Bookmark size={19} fill={saved ? "currentColor" : "none"} />
+        <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
       </button>
       {action.error && (
         <span role="alert" className="error-text">
@@ -129,7 +110,7 @@ export function DocumentCard({ doc }: { doc: Doc }) {
     <article className="doc-card">
       <div className="doc-top">
         <span className={`file-icon ${doc.format.toLowerCase()}`}>
-          <FileText size={25} />
+          <FileText size={24} />
           <small>{doc.format}</small>
         </span>
         <FavoriteButton id={doc.id} />
@@ -147,7 +128,7 @@ export function DocumentCard({ doc }: { doc: Doc }) {
       <div className="doc-actions">
         <DownloadButton id={doc.id} hasFile={!!doc.fileKey} compact />
         <Link href={`/documents/${doc.id}`} className="detail-link">
-          التفاصيل <ArrowLeft size={14} />
+          التفاصيل <ArrowLeft size={16} />
         </Link>
       </div>
     </article>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { BookOpen, SlidersHorizontal, X, FolderOpen } from "lucide-react";
+import { CategoryIcon } from "../components/category-icon";
 import { useCategories, useDocuments } from "../queries/platform";
 import {
   SearchForm,
@@ -8,7 +9,6 @@ import {
   Loading,
   Empty,
   ErrorState,
-  categoryIcons,
 } from "../components/documents";
 export default function LibraryPage() {
   const search = useSearch();
@@ -17,6 +17,7 @@ export default function LibraryPage() {
   const q = params.get("q") ?? "";
   const categoryId = Number(params.get("category")) || undefined;
   const format = params.get("format") || undefined;
+  const hasFilters = Boolean(q.trim() || categoryId || format);
   const rawSort = params.get("sort");
   const sort =
     rawSort === "popular" || rawSort === "title" ? rawSort : "recent";
@@ -81,24 +82,32 @@ export default function LibraryPage() {
               {categories.data?.reduce((sum, c) => sum + c.count, 0) ?? "—"}
             </small>
           </button>
-          {categories.data?.map((c) => {
-            const Icon = categoryIcons[c.icon] || FolderOpen;
-            return (
+          {categories.data?.map((c) => (
+            <button
+              key={c.id}
+              className={
+                categoryId === c.id
+                  ? "category-filter selected"
+                  : "category-filter"
+              }
+              onClick={() => update("category", String(c.id))}
+            >
+              <CategoryIcon name={c.icon} size={17} />
+              <span>{c.name.replace("ملفات ", "")}</span>
+              <small>{c.count}</small>
+            </button>
+          ))}
+          {categories.isError && !categories.data && (
+            <div>
+              <p>تعذّر تحميل التصنيفات.</p>
               <button
-                key={c.id}
-                className={
-                  categoryId === c.id
-                    ? "category-filter selected"
-                    : "category-filter"
-                }
-                onClick={() => update("category", String(c.id))}
+                className="text-button"
+                onClick={() => categories.refetch()}
               >
-                <Icon size={17} />
-                <span>{c.name.replace("ملفات ", "")}</span>
-                <small>{c.count}</small>
+                إعادة المحاولة
               </button>
-            );
-          })}
+            </div>
+          )}
           <div className="filter-divider" />
           <h4>صيغة الملف</h4>
           {["", "PDF", "DOCX"].map((f) => (
@@ -156,7 +165,8 @@ export default function LibraryPage() {
               )}
               {categoryId && (
                 <button onClick={() => update("category", "")}>
-                  {categories.data?.find((c) => c.id === categoryId)?.name}
+                  {categories.data?.find((c) => c.id === categoryId)?.name ??
+                    "التصنيف المحدد"}
                   <X size={12} />
                 </button>
               )}
@@ -170,13 +180,20 @@ export default function LibraryPage() {
           )}
           {docs.isLoading ? (
             <Loading />
-          ) : docs.error ? (
+          ) : docs.isError && !docs.data ? (
             <ErrorState
-              message={docs.error.message}
+              message="لم نتمكّن من جلب الوثائق الآن. حاول مرة أخرى."
               retry={() => docs.refetch()}
             />
           ) : !docs.data?.length ? (
-            <Empty />
+            hasFilters ? (
+              <Empty />
+            ) : (
+              <Empty
+                title="لا توجد وثائق في المكتبة بعد"
+                message="ستظهر الوثائق هنا عند إضافتها إلى المكتبة."
+              />
+            )
           ) : (
             <div className="document-grid library-grid">
               {docs.data.map((doc) => (

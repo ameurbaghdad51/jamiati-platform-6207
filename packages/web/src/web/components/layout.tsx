@@ -7,6 +7,7 @@ import {
   X,
   ShieldCheck,
   BookOpen,
+  ExternalLink,
   Mail,
 } from "lucide-react";
 import { useMe } from "../queries/platform";
@@ -15,7 +16,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className={`logo ${light ? "light" : ""}`}>
       <span className="logo-icon">
-        <GraduationCap size={29} strokeWidth={1.7} />
+        <GraduationCap size={29} />
       </span>
       <span>
         <strong>
@@ -46,9 +47,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div dir="rtl">
       <div className="top-strip">
         <div className="container">
-          <span>مسارك الجامعي، أبسط من أي وقت مضى</span>
           <span>
-            <ShieldCheck size={13} /> نسخة تجريبية · مصممة للطالب الجزائري
+            <GraduationCap size={14} /> مسارك الجامعي، أبسط من أي وقت مضى
+          </span>
+          <span>
+            <ShieldCheck size={14} /> نسخة تجريبية · مصممة للطالب الجزائري
           </span>
         </div>
       </div>
@@ -114,10 +117,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div>
             <h4>روابط مفيدة</h4>
             <a href="https://www.mesrs.dz" target="_blank" rel="noreferrer">
-              وزارة التعليم العالي ↗
+              وزارة التعليم العالي <ExternalLink size={12} />
             </a>
             <a href="https://www.onou.dz" target="_blank" rel="noreferrer">
-              الديوان الوطني للخدمات الجامعية ↗
+              الديوان الوطني للخدمات الجامعية <ExternalLink size={12} />
             </a>
             <Link href="/about#trust">سياسة المصادر والموثوقية</Link>
           </div>

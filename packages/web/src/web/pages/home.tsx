@@ -2,36 +2,45 @@ import { Link } from "wouter";
 import {
   ArrowLeft,
   Check,
+  CircleCheck,
+  Ellipsis,
   FileText,
+  Folders,
+  ListChecks,
+  LockOpen,
   Search,
   Download,
   GraduationCap,
   Sparkles,
   ShieldCheck,
   Clock3,
-  BookOpen,
+  LibraryBig,
   ChevronLeft,
   FolderOpen,
 } from "lucide-react";
+import { CategoryIcon } from "../components/category-icon";
+import { useHeroMotion } from "../hooks/use-hero-motion";
+import { useScrollReveal } from "../hooks/use-scroll-reveal";
 import { useCategories, useDocuments } from "../queries/platform";
 import {
   SearchForm,
   DocumentCard,
-  categoryIcons,
   Loading,
   ErrorState,
 } from "../components/documents";
 export default function Home() {
+  const heroScope = useHeroMotion();
+  const scrollScope = useScrollReveal();
   const categories = useCategories();
   const popular = useDocuments({ sort: "popular" });
   const recent = useDocuments({ sort: "recent" });
   return (
-    <>
-      <section className="hero">
+    <div ref={scrollScope}>
+      <section className="hero" ref={heroScope}>
         <div className="container hero-inner">
           <div className="hero-copy">
             <div className="eyebrow">
-              <span /> رفيقك الرقمي في الحياة الجامعية
+              <GraduationCap size={14} /> رفيقك الرقمي في الحياة الجامعية
             </div>
             <h1>
               كل وثائقك الجامعية
@@ -57,13 +66,13 @@ export default function Home() {
             </div>
             <div className="hero-assurances">
               <span>
-                <Check size={15} /> وصول مجاني للوثائق
+                <LockOpen size={14} /> وصول مجاني للوثائق
               </span>
               <span>
-                <Check size={15} /> تصنيفات واضحة
+                <Folders size={14} /> تصنيفات واضحة
               </span>
               <span>
-                <Check size={15} /> معلومات منظّمة
+                <ListChecks size={14} /> معلومات منظّمة
               </span>
             </div>
           </div>
@@ -84,7 +93,7 @@ export default function Home() {
                 <span>
                   جامعتي<small>مكتبتك الرقمية</small>
                 </span>
-                <span className="paper-dots">•••</span>
+                <Ellipsis size={16} className="paper-dots" />
               </div>
               <div className="paper-line short" />
               <div className="paper-line" />
@@ -117,7 +126,7 @@ export default function Home() {
                 <Check size={15} />
               </div>
               <div className="paper-bottom">
-                <span className="tiny-dot" /> تجربة أبسط للطالب الجامعي
+                <CircleCheck size={9} /> تجربة أبسط للطالب الجامعي
               </div>
             </div>
             <div className="floating-notice">
@@ -129,7 +138,7 @@ export default function Home() {
               </div>
             </div>
             <div className="floating-file">
-              <FileText size={23} />
+              <FileText size={24} />
               <span>PDF</span>
             </div>
             <span className="art-plus plus-one">+</span>
@@ -140,16 +149,16 @@ export default function Home() {
       <section className="trust-strip">
         <div className="container">
           <span>
-            <BookOpen size={19} /> مكتبة واحدة لكل مسارك
+            <LibraryBig size={16} /> مكتبة واحدة لكل مسارك
           </span>
           <span>
-            <ShieldCheck size={19} /> مصادر وحالة تحقق واضحة
+            <ShieldCheck size={16} /> مصادر وحالة تحقق واضحة
           </span>
           <span>
-            <Clock3 size={19} /> خطوات أبسط، وقت أقل
+            <Clock3 size={16} /> خطوات أبسط، وقت أقل
           </span>
           <span>
-            <GraduationCap size={20} /> للطالب الجامعي الجزائري
+            <GraduationCap size={16} /> للطالب الجامعي الجزائري
           </span>
         </div>
       </section>
@@ -173,24 +182,21 @@ export default function Home() {
           />
         ) : (
           <div className="category-grid">
-            {categories.data?.slice(0, 6).map((c) => {
-              const Icon = categoryIcons[c.icon] || FolderOpen;
-              return (
-                <Link
-                  href={`/library?category=${c.id}`}
-                  key={c.id}
-                  className="category-card"
-                >
-                  <span className={`category-icon cat-${c.icon}`}>
-                    <Icon size={27} strokeWidth={1.6} />
-                  </span>
-                  <h3>{c.name.replace("ملفات ", "")}</h3>
-                  <span>
-                    {c.count} وثائق <ChevronLeft size={12} />
-                  </span>
-                </Link>
-              );
-            })}
+            {categories.data?.slice(0, 6).map((c) => (
+              <Link
+                href={`/library?category=${c.id}`}
+                key={c.id}
+                className="category-card"
+              >
+                <span className={`category-icon cat-${c.icon}`}>
+                  <CategoryIcon name={c.icon} />
+                </span>
+                <h3>{c.name.replace("ملفات ", "")}</h3>
+                <span>
+                  {c.count} وثائق <ChevronLeft size={12} />
+                </span>
+              </Link>
+            ))}
           </div>
         )}
       </section>
@@ -252,7 +258,7 @@ export default function Home() {
                 href={`/documents/${doc.id}`}
               >
                 <span className="recent-file">
-                  <FileText size={22} />
+                  <FileText size={24} />
                 </span>
                 <div>
                   <h3>{doc.title}</h3>
@@ -260,7 +266,7 @@ export default function Home() {
                     {doc.categoryName} · {doc.format}
                   </span>
                 </div>
-                <ArrowLeft size={17} />
+                <ArrowLeft size={16} />
               </Link>
             ))}
           </div>
@@ -332,6 +338,6 @@ export default function Home() {
           أنشئ حسابك <ArrowLeft size={18} />
         </Link>
       </section>
-    </>
+    </div>
   );
 }
